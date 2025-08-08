@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+
+  naming-server:
+    build: ./naming-server
+    container_name: naming-server
+    ports:
+      - "8761:8761"
+    networks:
+      - micro-net
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    depends_on:
+      - naming-server
+    ports:
+      - "8765:8765"
+    networks:
+      - micro-net
+
+  demo:
+    build: ./auth-service
+    container_name: demo
+    depends_on:
+      - naming-server
+    ports:
+      - "8000:8000"
+    networks:
+      - micro-net
+
+  demo2:
+    build: ./medical-service
+    container_name: demo2
+    depends_on:
+      - naming-server
+      - demo
+      - flask-app
+    ports:
+      - "7000:7000"
+    networks:
+      - micro-net
+
+  flask-app:
+    build: ./flask-app
+    container_name: flask-app
+    depends_on:
+      - naming-server
+    ports:
+      - "5000:5000"
+    networks:
+      - micro-net
+    environment:
+      - EUREKA_SERVER=http://naming-server:8761/eureka/
+
+networks:
+  micro-net:
